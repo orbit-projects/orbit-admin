@@ -253,7 +253,12 @@ class AdminApplication:
             path = "/admin/extensions/" + name
             if request.path in {"/admin", "/admin/", path}:
                 try:
-                    view = await self._application.inspect_admin_contribution(name)
+                    inspect_contribution = getattr(
+                        self._application, "inspect_admin_contribution", None
+                    )
+                    if not callable(inspect_contribution):
+                        raise RuntimeError("Core does not expose contribution inspection.")
+                    view = await inspect_contribution(name)
                     if view is None:
                         raise TimeoutError("Administrative extension inspection is still pending.")
                     if not isinstance(view, BaseModel):
@@ -341,9 +346,17 @@ class AdminOperationsPlugin(Plugin):
         )
 
     def setup(self, application: Application) -> None:
-        """Register exact Admin routes with deny-by-default Core role metadata."""
+        """Configure Core's protected Admin surface without registering duplicate routes."""
         if not isinstance(application, Application):
             raise TypeError("AdminOperationsPlugin requires an Orbit Application.")
+        if not application.config.application.admin_enabled:
+            raise ValueError("Admin operations require ApplicationConfig(admin_enabled=True).")
+        if (
+            self._rate_limit != application.config.application.admin_rate_limit
+            or self._rate_period != application.config.application.admin_rate_period
+        ):
+            raise ValueError("Configure Admin operations rate limits through ApplicationConfig.")
+        # Core owns /admin dispatch, authorization, auditing, and the shared request limiter.
         console = AdminApplication(
             application,
             audit_log=self._audit_log,
@@ -351,64 +364,17 @@ class AdminOperationsPlugin(Plugin):
             rate_period=self._rate_period,
         )
         self._console = console
-        read_paths = (
-            "/admin",
-            "/admin/",
-            "/admin/lifecycle",
-            "/admin/audit",
-            "/admin/health",
-            "/admin/diagnostics",
-            "/admin/state",
-            "/admin/config",
-            "/admin/services",
-            "/admin/plugins",
-            "/admin/routes",
-            "/admin/dependencies",
-            "/admin/events",
-            "/admin/tasks",
-            "/admin/extensions/{name}",
-        )
-        for index, path in enumerate(read_paths):
-
-            async def read_view(
-                request: Request, *, _console: AdminApplication = console
-            ) -> Response:
-                return await _console.handle(request)
-
-            application.router.route(
-                path,
-                method="GET",
-                name=f"admin-operations-read-{index}",
-                roles=frozenset({"orbit.admin.read"}),
-            )(read_view)
-        writes = (
-            ("/admin/health/refresh", "admin-operations-health-refresh"),
-            ("/admin/tasks/{name}/restart", "admin-operations-task-restart"),
-            ("/admin/services/{name}/{action}", "admin-operations-service-action"),
-        )
-
-        for path, name in writes:
-
-            async def write_operation(
-                request: Request, *, _console: AdminApplication = console
-            ) -> Response:
-                return await _console.handle(request)
-
-            application.router.route(
-                path,
-                method="POST",
-                name=name,
-                roles=frozenset({"orbit.admin.write"}),
-            )(write_operation)
 
     async def _review_overview(self, _: Mapping[str, object]) -> ControlResult:
         """Read the same bounded application summary used by the protected Admin overview."""
         if self._console is None:
-            return ControlResult("Admin operations plugin is not configured.", succeeded=False)
+            return ControlResult(
+                summary="Admin operations plugin is not configured.", succeeded=False
+            )
         overview = await self._console.overview()
         return ControlResult(
-            "Admin operations overview is ready.",
-            (
+            summary="Admin operations overview is ready.",
+            details=(
                 f"application_state: {overview.state}",
                 f"registered_services: {len(overview.service_names)}",
             ),
