@@ -107,7 +107,9 @@ def _application(
     csrf_secret: bytes | None = None,
 ) -> tuple[Application, ASGIApplication, AdminPlugin]:
     """Compose the plugin with explicit read/write Basic credentials and TLS enforcement."""
-    application = Application(ApplicationConfig(name="admin-test", max_body_bytes=max_body_bytes))
+    application = Application(
+        ApplicationConfig(name="admin-test", max_body_bytes=max_body_bytes, admin_enabled=True)
+    )
     plugin = AdminPlugin(
         [resource or _resource(repository)],
         audit_log=audit_log,
@@ -139,7 +141,7 @@ async def test_admin_resource_catalog_is_available_in_orbit_cli() -> None:
     assert "resource_count: 1" in result.details
     assert all("recovery_secret" not in item for item in result.details)
 
-    application = Application(ApplicationConfig(name="admin-cli-overview"))
+    application = Application(ApplicationConfig(name="admin-cli-overview", admin_enabled=True))
     application.register_plugin(plugin)
     await application.configure()
     overview = await plugin.control_actions[1].handler({})
@@ -523,8 +525,15 @@ async def test_operations_console_is_installed_by_the_admin_plugin_and_role_prot
     assert state.json()["service_names"] == []
 
 
-async def test_operations_rate_limit_is_owned_by_the_admin_plugin() -> None:
-    application = Application(ApplicationConfig(name="admin-rate-test"))
+async def test_operations_rate_limit_uses_core_application_configuration() -> None:
+    application = Application(
+        ApplicationConfig(
+            name="admin-rate-test",
+            admin_enabled=True,
+            admin_rate_limit=1,
+            admin_rate_period=60.0,
+        )
+    )
     application.plugins.register(AdminOperationsPlugin(rate_limit=1, rate_period=60))
     runtime = ASGIApplication(
         application,
@@ -547,7 +556,12 @@ async def test_operations_rate_limit_is_owned_by_the_admin_plugin() -> None:
 
 async def test_admin_operations_overview_is_available_in_orbit_cli() -> None:
     """The CLI overview uses local Core state and does not issue an HTTP request."""
-    application = Application(ApplicationConfig(name="admin-control-room-test"))
+    unconfigured = await AdminOperationsPlugin().control_actions[0].handler({})
+    assert unconfigured is not None
+    assert unconfigured.summary == "Admin operations plugin is not configured."
+    assert not unconfigured.succeeded
+
+    application = Application(ApplicationConfig(name="admin-control-room-test", admin_enabled=True))
     plugin = AdminOperationsPlugin()
     application.register_plugin(plugin)
     await application.configure()
@@ -558,6 +572,15 @@ async def test_admin_operations_overview_is_available_in_orbit_cli() -> None:
     assert result.summary == "Admin operations overview is ready."
     assert "registered_services: 0" in result.details
     await application.stop()
+
+
+def test_admin_plugin_requires_core_operations_to_be_enabled() -> None:
+    """Fail during composition when Admin operations cannot be served by Core."""
+    application = Application(ApplicationConfig(name="admin-disabled"))
+    plugin = AdminPlugin([_resource(MemoryRepository())])
+
+    with pytest.raises(ValueError, match="admin_enabled=True"):
+        plugin.setup(application)
 
 
 @pytest.mark.asyncio
@@ -762,7 +785,7 @@ def test_read_only_resource_does_not_register_mutation_routes() -> None:
         key_field="id",
         read_fields=frozenset({"id", "display_name"}),
     )
-    application = Application(ApplicationConfig(name="readonly-admin"))
+    application = Application(ApplicationConfig(name="readonly-admin", admin_enabled=True))
     application.plugins.register(AdminPlugin([readonly]))
     application.plugins.setup(application)
 

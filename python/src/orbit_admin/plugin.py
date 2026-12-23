@@ -146,14 +146,20 @@ class AdminPlugin(Plugin):
         self.control_actions = tuple(actions)
 
     def setup(self, application: Application) -> None:
-        """Register read and explicitly enabled mutation routes during Core composition."""
+        """Register resource routes and connect to Core's protected Admin surface."""
         if not isinstance(application, Application):
             raise TypeError("AdminPlugin requires an Orbit Application.")
         self._application = application
         if self._operations:
+            if not application.config.application.admin_enabled:
+                raise ValueError("Admin operations require ApplicationConfig(admin_enabled=True).")
             from orbit_admin.operations import AdminOperationsPlugin
 
-            AdminOperationsPlugin(audit_log=self.audit_log).setup(application)
+            AdminOperationsPlugin(
+                audit_log=self.audit_log,
+                rate_limit=application.config.application.admin_rate_limit,
+                rate_period=application.config.application.admin_rate_period,
+            ).setup(application)
         writable_resources = tuple(
             resource
             for resource in self._resources.values()
@@ -458,8 +464,8 @@ class AdminPlugin(Plugin):
             for resource in self._resources.values()
         )
         return ControlResult(
-            "Admin resource catalog is configured.",
-            (
+            summary="Admin resource catalog is configured.",
+            details=(
                 f"api_prefix: {self._prefix}",
                 f"resource_count: {len(self._resources)}",
                 f"resources_with_write_operations: {writable}",
@@ -471,11 +477,11 @@ class AdminPlugin(Plugin):
         application = self._application
         if application is None:
             return ControlResult(
-                "Admin plugin is not composed into an application.", succeeded=False
+                summary="Admin plugin is not composed into an application.", succeeded=False
             )
         return ControlResult(
-            "Admin operations overview is ready.",
-            (
+            summary="Admin operations overview is ready.",
+            details=(
                 f"application_state: {application.state.application.phase.value}",
                 f"registered_services: {len(application.services.descriptors)}",
             ),

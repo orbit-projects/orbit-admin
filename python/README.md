@@ -27,7 +27,7 @@ from orbit_admin import AdminPlugin, sql_resource
 from orbit.runtime import Runtime
 from orbit_auth import BasicAuthenticator, BasicCredential, RoleAuthorizer
 
-application = Application(ApplicationConfig(name="admin-service"))
+application = Application(ApplicationConfig(name="admin-service", admin_enabled=True))
 accounts = sql_resource(
     "accounts",
     database,
@@ -135,9 +135,11 @@ context and alert on audit persistence failures.
 
 ## Operations API and security
 
-`AdminPlugin(resources)` registers both the operations console and CRUD routes. Use
-`AdminPlugin(resources, operations=False)` to omit the console, or install `AdminOperationsPlugin`
-for operations views without CRUD resources. The operations endpoints are `/admin`, `/admin/state`,
+`AdminPlugin(resources)` registers CRUD routes and connects to Core's authenticated operations
+surface. Enable it with `ApplicationConfig(admin_enabled=True)`; Core owns `/admin` routing,
+authorization, health, rate limiting, and inspection. Use `AdminPlugin(resources, operations=False)`
+to register CRUD routes without requiring the Core operations surface. Use `AdminOperationsPlugin`
+to configure Core operations without CRUD resources. The operations endpoints are `/admin`, `/admin/state`,
 `/admin/services`, `/admin/tasks`, `/admin/plugins`, `/admin/routes`, `/admin/dependencies`,
 `/admin/config`, `/admin/lifecycle`, `/admin/health`, `/admin/diagnostics`, `/admin/events`,
 `/admin/audit`, and `/admin/extensions/{name}`. Health refresh, service actions, and task restart
@@ -145,12 +147,14 @@ are explicit POST operations.
 
 All read routes require `orbit.admin.read`; mutations require `orbit.admin.write`. Core's router
 fails closed unless an authenticator and `RouteAuthorizer` are configured. Mutations require one
-nonempty Authorization header and reject browser Origin headers. The operations console enforces a
-bounded process-local rate limit (120 requests per 60 seconds by default) and returns `429` with
+nonempty Authorization header and reject browser Origin headers. Core enforces a bounded
+process-local rate limit (120 requests per 60 seconds by default) and returns `429` with
 `Retry-After` when full. It is not a distributed quota. Responses are non-cacheable and mutation
 audit records omit credentials, request bodies, entity values, and resource keys.
 
-The package is an unpublished v0.1.0-alpha review candidate. Python tests cover operations routes,
+The package is an unpublished v0.1.0-alpha review candidate. Core's Admin rate limits are configured
+with `ApplicationConfig(admin_rate_limit=..., admin_rate_period=...)`; `AdminOperationsPlugin`
+rejects separate rate values to keep one authoritative limiter. Python tests cover operations routes,
 auth/role enforcement, local rate limits, CRUD field allowlists, SQLite audit persistence, and
 encrypted-delta authentication. The local CPython 3.11–3.14 matrix passes 64 tests per version,
 Ruff lint/format, strict mypy, wheel/source builds, and pip-audit. Hosted CI, live MySQL/PostgreSQL
