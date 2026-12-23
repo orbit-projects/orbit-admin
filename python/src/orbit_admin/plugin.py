@@ -149,9 +149,8 @@ class AdminPlugin(Plugin):
         """Register resource routes and connect to Core's protected Admin surface."""
         if not isinstance(application, Application):
             raise TypeError("AdminPlugin requires an Orbit Application.")
-        if self._operations:
-            if not application.config.application.admin_enabled:
-                raise ValueError("Admin operations require ApplicationConfig(admin_enabled=True).")
+        if self._operations and not application.config.application.admin_enabled:
+            raise ValueError("Admin operations require ApplicationConfig(admin_enabled=True).")
         self._application = application
         if self._operations:
             from orbit_admin.operations import AdminOperationsPlugin
