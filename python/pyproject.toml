@@ -27,11 +27,11 @@ classifiers = [
 
 [project.optional-dependencies]
 encrypted-audit = [
-  "cryptography>=50,<51",
+  "cryptography>=50,<52",
   "orbit-storage>=0.1.0a1,<0.2",
 ]
 dev = [
-  "cryptography>=50,<51",
+  "cryptography>=50,<52",
   "pytest>=8,<10",
   "pytest-asyncio>=0.24,<2",
   "ruff>=0.8,<1",
