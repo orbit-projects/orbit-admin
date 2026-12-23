@@ -57,9 +57,10 @@ atomic mutation handlers and does not make an object-store write atomic with the
 
 Both packages are unpublished v0.1.0-alpha review candidates. The Python package has local SQLite
 coverage for its SQL audit sink and AES-GCM tamper detection. Its CPython 3.11–3.14 tests, lint,
-formatting, strict type checks, package builds, and dependency audits pass locally; the dashboard
-typecheck, build, tests, and npm audit pass locally on Node.js 24.21.0. Hosted CI, live SQL provider coverage,
-transactional outbox integration, production browser/auth proxy review, external key management,
+formatting, strict type checks, package builds, and dependency audits pass locally. The TypeScript
+dashboard declares Node.js `>=22`; hosted CI runs Node.js 24. Its typecheck, build, tests, and npm
+audit pass locally on Node.js 24.21.0. Hosted CI, live SQL provider coverage, transactional outbox
+integration, production browser/auth proxy review, external key management,
 object-retention validation, and production load evidence remain open release gates.
 
 ## Documentation
