@@ -28,7 +28,7 @@ classifiers = [
 [project.optional-dependencies]
 encrypted-audit = [
   "cryptography>=50,<51",
-  "orbit-storage>=0.1.0a1,<0.2",
+  "orbit-projects-storage>=0.1.0a1,<0.2",
 ]
 dev = [
   "cryptography>=50,<51",

@@ -105,6 +105,8 @@ claimed.
 For deployments that need encrypted before/after snapshots, install the `encrypted-audit` extra
 and configure `EncryptedObjectDeltaAuditSink` with an application-owned `orbit-storage` object
 store, a 32-byte AES-256 key, and a stable key identifier. There are no generated or default keys.
+The extra depends on the `orbit-projects-storage` distribution from the `orbit-storage` repository;
+the Python contract namespace remains `orbit_storage`.
 The sink writes each bounded (1 MiB maximum) JSON snapshot as an async stream encrypted with
 AES-256-GCM, using a fresh random nonce and authenticating the operation and resource name. A
 consumer must verify the GCM tag before using any plaintext and must resolve the key identifier
