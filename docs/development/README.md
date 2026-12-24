@@ -41,3 +41,25 @@ auditing, and wheel/sdist builds on CPython **3.11.14, 3.12.14, 3.13.15, and 3.1
 Security, Data, SQL, SQLite, and Testing checkouts. Its in-process requests use `scheme="https"` to
 exercise the default TLS requirement of Basic Auth; this does not validate real TLS termination or
 deployment proxy configuration.
+
+## Release readiness
+
+Treat the Python plugin and TypeScript dashboard as separate artifacts with coordinated behavior:
+
+- Require the hosted Node.js dashboard job and Python 3.11–3.14 matrix to pass on the release
+  commit, including locked npm audit, Python dependency audit, TypeScript build/typecheck/tests, and
+  Python package checks. Record each package version separately.
+- Inspect both built distributions. Verify the npm package ships only the static dashboard files
+  declared by its `files` list, and the Python wheel/sdist contain the plugin modules and metadata
+  without workspace dependencies or secrets.
+- Review the dashboard's same-origin proxy, no-store and redirect policy, 1 MiB response bound,
+  allowlisted GET/write fields, authenticated role behavior, and security headers against Core's
+  current authorization and CSRF contracts. UI tests do not validate reverse-proxy TLS, browser
+  authentication, or deployed headers.
+- For the Python package, preserve checks for configured-resource allowlists, role and row-scope
+  filtering, SQL audit redaction/retention, encrypted delta authentication, key identifiers, and
+  mutation/outbox failure windows. Keep database mutation and object-store writes described as
+  separate transactions unless the application supplies a transactional outbox.
+- Confirm Core/Auth/SQL/Storage compatibility ranges, supported Python and Node versions, changelog,
+  and alpha metadata. Optional MySQL/PostgreSQL and encrypted object-store checks must use disposable
+  services and synthetic records; no production browser or live-provider check is implied.
