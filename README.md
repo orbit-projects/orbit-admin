@@ -55,13 +55,10 @@ and supports field-level role/row-scope filtering, bounded SQL audit history, an
 state-diff audit objects through `orbit-storage`. Encrypted audit mode requires application-owned
 atomic mutation handlers and does not make an object-store write atomic with the resource database.
 
-Both packages are unpublished v0.1.0-alpha review candidates. The Python package has local SQLite
-coverage for its SQL audit sink and AES-GCM tamper detection. Its CPython 3.11–3.14 tests, lint,
-formatting, strict type checks, package builds, and dependency audits pass locally. The TypeScript
-dashboard declares Node.js `>=22`; hosted CI runs Node.js 24. Its typecheck, build, tests, and npm
-audit pass locally on Node.js 24.21.0. Hosted CI, live SQL provider coverage, transactional outbox
-integration, production browser/auth proxy review, external key management,
-object-retention validation, and production load evidence remain open release gates.
+Both packages are unpublished v0.1.0-alpha review candidates. The TypeScript dashboard declares
+Node.js `>=22`; hosted CI is configured for Node.js 24. Hosted CI results, live SQL provider
+coverage, transactional outbox integration, production browser/auth proxy review, external key
+management, object-retention validation, and production load evidence remain release gates.
 
 ## Documentation
 

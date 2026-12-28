@@ -56,11 +56,9 @@ start a separate process or add a web framework.
 Core still owns the transitional `/admin` operations API and authentication internals; their
 extraction remains open under ADR 0022.
 
-Both packages are unpublished v0.1.0-alpha review candidates. The Python package passes 64 local
-tests per CPython 3.11–3.14 version, plus lint, formatting, strict type checks, package builds, and
-dependency audit. It has local SQLite coverage for its SQL audit sink, but no live SQL provider matrix
-or production load evidence. Browser compatibility, reverse-proxy behavior, and production
-authentication have not been exercised in this checkpoint.
+Both packages are unpublished v0.1.0-alpha review candidates. The Python package includes SQLite
+coverage for its SQL audit sink. Live SQL provider coverage, production load evidence, browser
+compatibility, reverse-proxy behavior, and production authentication remain to be established.
 
 ## Request and dependency boundaries
 
