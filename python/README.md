@@ -152,8 +152,8 @@ process-local rate limit (120 requests per 60 seconds by default) and returns `4
 `Retry-After` when full. It is not a distributed quota. Responses are non-cacheable and mutation
 audit records omit credentials, request bodies, entity values, and resource keys.
 
-The package is an unpublished v0.1.0-alpha review candidate. Core's Admin rate limits are configured
-with `ApplicationConfig(admin_rate_limit=..., admin_rate_period=...)`; `AdminOperationsPlugin`
+This package is alpha and its API may change. Core's Admin rate limits are configured with
+`ApplicationConfig(admin_rate_limit=..., admin_rate_period=...)`; `AdminOperationsPlugin`
 rejects separate rate values to keep one authoritative limiter. Python tests cover operations routes,
 auth/role enforcement, local rate limits, CRUD field allowlists, SQLite audit persistence, and
 encrypted-delta authentication. Use hosted workflow results for CI status. Live SQL provider

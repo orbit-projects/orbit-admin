@@ -55,8 +55,8 @@ and supports field-level role/row-scope filtering, bounded SQL audit history, an
 state-diff audit objects through `orbit-storage`. Encrypted audit mode requires application-owned
 atomic mutation handlers and does not make an object-store write atomic with the resource database.
 
-Both packages are unpublished v0.1.0-alpha review candidates. The TypeScript dashboard declares
-Node.js `>=22`; hosted CI is configured for Node.js 24. Hosted CI results, live SQL provider
+Both packages are alpha and their APIs may change. The TypeScript dashboard declares Node.js
+`>=22`; hosted CI is configured for Node.js 24. Hosted CI results, live SQL provider
 coverage, transactional outbox integration, production browser/auth proxy review, external key
 management, object-retention validation, and production load evidence remain release gates.
 

@@ -56,8 +56,8 @@ start a separate process or add a web framework.
 Core still owns the transitional `/admin` operations API and authentication internals; their
 extraction remains open under ADR 0022.
 
-Both packages are unpublished v0.1.0-alpha review candidates. The Python package includes SQLite
-coverage for its SQL audit sink. Live SQL provider coverage, production load evidence, browser
+Both packages are alpha and their APIs may change. The Python package includes SQLite coverage for
+its SQL audit sink. Live SQL provider coverage, production load evidence, browser
 compatibility, reverse-proxy behavior, and production authentication remain to be established.
 
 ## Request and dependency boundaries
