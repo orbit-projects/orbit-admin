@@ -12,3 +12,5 @@ All notable changes to Orbit Admin are recorded here.
 - Run the dashboard workflow from the checked-out repository root.
 - Delegate `/admin` routing and authorization to Core, and configure the shared operations rate
   limit through the Core Admin boundary.
+- Replace manifest and source-tree inventories with a concise description of the dashboard, Python
+  plugin, and their transaction and authorization boundaries.
