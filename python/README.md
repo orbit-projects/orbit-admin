@@ -152,15 +152,13 @@ process-local rate limit (120 requests per 60 seconds by default) and returns `4
 `Retry-After` when full. It is not a distributed quota. Responses are non-cacheable and mutation
 audit records omit credentials, request bodies, entity values, and resource keys.
 
-The package is an unpublished v0.1.0-alpha review candidate. Core's Admin rate limits are configured
-with `ApplicationConfig(admin_rate_limit=..., admin_rate_period=...)`; `AdminOperationsPlugin`
+This package is alpha and its API may change. Core's Admin rate limits are configured with
+`ApplicationConfig(admin_rate_limit=..., admin_rate_period=...)`; `AdminOperationsPlugin`
 rejects separate rate values to keep one authoritative limiter. Python tests cover operations routes,
 auth/role enforcement, local rate limits, CRUD field allowlists, SQLite audit persistence, and
-encrypted-delta authentication. The local CPython 3.11–3.14 matrix passes 64 tests per version,
-Ruff lint/format, strict mypy, wheel/source builds, and pip-audit. Hosted CI, live MySQL/PostgreSQL
-audit verification, transactional outbox integration for guaranteed audit delivery, production
-browser/auth proxy review, external key management and object-retention validation, production load,
-and the hosted package release process remain open gates. Local checks do not certify production
-readiness.
+encrypted-delta authentication. Use hosted workflow results for CI status. Live SQL provider
+behavior, transactional outbox integration, production browser/auth proxy review, external key
+management and object-retention validation, production load, and package release evidence require
+separate verification.
 
 Licensed under Apache-2.0.
